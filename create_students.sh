@@ -2,13 +2,17 @@
 
 IMAGE="linux-unfiltered"
 BASE_PORT=2000
-COUNT=2
+COUNT=60
 PREFIX="student"
 
 echo "Creating $COUNT student containers..."
 
-for i in $(seq -f "%02g" 1 $COUNT); do
-    USER="${PREFIX}${i}"
+# Loop through raw numbers 1 to 60 (no leading zeros here)
+for i in $(seq 1 $COUNT); do
+    # Format the username with 2 digits (e.g., student01, student08)
+    USER=$(printf "${PREFIX}%02d" $i)
+    
+    # Calculate port using the raw number (avoiding the octal error)
     PORT=$((BASE_PORT + i))
 
     docker run -d \
@@ -24,7 +28,7 @@ for i in $(seq -f "%02g" 1 $COUNT); do
     docker exec $USER bash -c "echo '$USER:$USER' | chpasswd"
     # docker exec $USER chage -d 0 $USER
 
-    echo "Created $USER  →  SSH Port $PORT"
+    echo "Created $USER  ->  SSH Port $PORT"
 done
 
 echo "All student containers created successfully."
